@@ -1,7 +1,6 @@
 "use client"
 
 import { CourseFile } from "@/app/data/files"
-import { Badge } from "@/components/ui/badge"
 import {
   FileText,
   File,
@@ -19,20 +18,20 @@ interface FileCardProps {
 function getFileIcon(fileType: string) {
   switch (fileType) {
     case "pdf":
-      return <FileText className="h-8 w-8 text-red-400" />
+      return <FileText className="h-5 w-5 text-gray-600" />
     case "docx":
-      return <FileCode className="h-8 w-8 text-blue-400" />
+      return <FileCode className="h-5 w-5 text-gray-600" />
     case "zip":
-      return <Archive className="h-8 w-8 text-yellow-500" />
+      return <Archive className="h-5 w-5 text-gray-600" />
     case "pptx":
-      return <File className="h-8 w-8 text-orange-400" />
+      return <File className="h-5 w-5 text-gray-600" />
     case "png":
     case "jpg":
-      return <Image className="h-8 w-8 text-purple-400" />
+      return <Image className="h-5 w-5 text-gray-600" />
     case "xlsx":
-      return <Sheet className="h-8 w-8 text-green-400" />
+      return <Sheet className="h-5 w-5 text-gray-600" />
     default:
-      return <File className="h-8 w-8 text-gray-400" />
+      return <File className="h-5 w-5 text-gray-600" />
   }
 }
 
@@ -40,22 +39,19 @@ export function FileCard({ file, onClick }: FileCardProps) {
   return (
     <button
       onClick={onClick}
-      className="group flex h-full flex-col gap-3 rounded-lg border border-gray-200 bg-white p-4 text-left transition-all hover:border-gray-300 hover:shadow-md"
+      className="group flex flex-col gap-2 rounded-md border border-gray-200 bg-white p-3 text-left transition-all hover:border-gray-300 hover:bg-gray-50"
     >
-      <div className="flex items-start justify-between">
-        <div>{getFileIcon(file.fileType)}</div>
-        <Badge variant="secondary" className="text-xs uppercase">
-          {file.fileType}
-        </Badge>
+      <div className="flex items-start gap-2">
+        <div className="flex-shrink-0">{getFileIcon(file.fileType)}</div>
+        <div className="flex-1 min-w-0">
+          <p className="line-clamp-1 text-xs font-medium text-gray-900">
+            {file.fileName}
+          </p>
+        </div>
       </div>
-      <div className="flex-1">
-        <p className="line-clamp-2 text-sm font-medium text-gray-900">
-          {file.fileName}
-        </p>
-      </div>
-      <div className="flex flex-col gap-1 text-xs text-gray-500">
+      <div className="flex items-center justify-between gap-2 text-xs text-gray-500">
         <span>{file.size}</span>
-        <span>{file.uploadedDate}</span>
+        <span className="flex-shrink-0">{file.fileType.toUpperCase()}</span>
       </div>
     </button>
   )

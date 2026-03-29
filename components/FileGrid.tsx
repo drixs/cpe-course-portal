@@ -67,8 +67,8 @@ export function FileGrid({
 
   return (
     <ScrollArea className="h-full">
-      <div className="p-6">
-        <div className="mb-6 flex items-center justify-between">
+      <div className="p-4">
+        <div className="mb-4 flex items-center justify-between">
           <h2 className="text-sm font-semibold text-gray-900">Files</h2>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -101,7 +101,7 @@ export function FileGrid({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {sortedFiles.map((file) => (
               <FileCard
                 key={file.id}
