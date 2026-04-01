@@ -8,6 +8,7 @@ import { CourseHeader } from "@/components/CourseHeader"
 import { FileGrid } from "@/components/FileGrid"
 import { FilePreviewModal } from "@/components/FilePreviewModal"
 import { EmptyState } from "@/components/EmptyState"
+import { UploadModal } from "@/components/UploadModal"
 import { Button } from "@/components/ui/button"
 import { CourseFile } from "@/app/data/files"
 import { Menu, X, Upload } from "lucide-react"
@@ -27,6 +28,7 @@ export default function Home() {
   const [fileSort, setFileSort] = useState<FileSortType>("date-newest")
   const [selectedFile, setSelectedFile] = useState<CourseFile | null>(null)
   const [fileModalOpen, setFileModalOpen] = useState(false)
+  const [uploadModalOpen, setUploadModalOpen] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [isDesktop, setIsDesktop] = useState(true)
 
@@ -132,6 +134,7 @@ export default function Home() {
             variant="outline"
             size="sm"
             className="gap-2"
+            onClick={() => setUploadModalOpen(true)}
             disabled={!selectedCourse}
           >
             <Upload className="h-4 w-4" />
@@ -162,6 +165,12 @@ export default function Home() {
         file={selectedFile}
         open={fileModalOpen}
         onOpenChange={setFileModalOpen}
+      />
+
+      {/* Upload Modal */}
+      <UploadModal
+        open={uploadModalOpen}
+        onOpenChange={setUploadModalOpen}
       />
     </div>
   )
