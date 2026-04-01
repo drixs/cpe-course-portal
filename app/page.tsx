@@ -10,7 +10,7 @@ import { FilePreviewModal } from "@/components/FilePreviewModal"
 import { EmptyState } from "@/components/EmptyState"
 import { Button } from "@/components/ui/button"
 import { CourseFile } from "@/app/data/files"
-import { Menu, X } from "lucide-react"
+import { Menu, X, Upload } from "lucide-react"
 
 type CourseSortType =
   | "year-semester-code"
@@ -115,7 +115,7 @@ export default function Home() {
 
       {/* Main Content */}
       <div className="flex flex-1 flex-col">
-        {/* Header with Hamburger */}
+        {/* Header with Hamburger and Upload */}
         <div className="flex items-center gap-4 border-b border-[#2a2a2a] bg-[#111111] p-4">
           <Button
             variant="ghost"
@@ -131,6 +131,15 @@ export default function Home() {
           <p className="text-sm font-medium text-[#f0f0f0]">
             {selectedCourse ? selectedCourse.code : "Course Portal"}
           </p>
+          <Button
+            variant="outline"
+            size="sm"
+            className="ml-auto gap-2"
+            disabled={!selectedCourse}
+          >
+            <Upload className="h-4 w-4" />
+            <span className="text-xs">Upload</span>
+          </Button>
         </div>
 
         {/* Content Area */}
