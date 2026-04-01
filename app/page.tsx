@@ -117,7 +117,7 @@ export default function Home() {
       {/* Main Content */}
       <div className="flex flex-1 flex-col">
         {/* Header with Hamburger */}
-        <div className="flex items-center gap-4 border-b border-[#2a2a2a] bg-[#111111] p-2">
+        <div className="flex items-center gap-4 border-b border-[#2a2a2a] bg-[#111111] p-4">
           <Button
             variant="ghost"
             size="icon"
