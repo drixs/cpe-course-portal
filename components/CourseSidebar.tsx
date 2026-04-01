@@ -115,7 +115,7 @@ export function CourseSidebar({
               onClick={() => handleCourseSelect(course.id)}
               className={`w-full rounded-md px-3 py-2 text-left transition-colors ${
                 selectedCourseId === course.id
-                  ? "border-l-4 border-[#f0f0f0] bg-[#1c1c1c]"
+                  ? "bg-[#1c1c1c]"
                   : "hover:bg-[#242424]"
               }`}
             >

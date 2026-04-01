@@ -89,29 +89,18 @@ export default function Home() {
   }, [])
 
   return (
-    <div className="flex h-[90vh] max-h-[700px] w-full max-w-[400px] overflow-hidden rounded-xl bg-[#111111]">
-      {/* Desktop Sidebar */}
-      <div className="hidden w-56 md:flex md:flex-col">
-        <CourseSidebar
-          courses={courses}
-          selectedCourseId={selectedCourseId}
-          currentSort={courseSort}
-          onCourseSelect={handleCourseSelect}
-          onSortChange={setCourseSort}
-        />
-      </div>
-
-      {/* Mobile/Tablet Sidebar Overlay */}
-      {!isDesktop && sidebarOpen && (
+    <div className="flex h-[90vh] max-h-[700px] w-full max-w-[450px] overflow-hidden rounded-xl bg-[#111111]">
+      {/* Sidebar Overlay */}
+      {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/30 md:hidden"
+          className="fixed inset-0 z-40 bg-black/30"
           onClick={handleSidebarClose}
         />
       )}
 
-      {/* Mobile Sidebar */}
+      {/* Sidebar - Hidden by default on all screens */}
       <div
-        className={`fixed left-0 top-0 z-50 h-full w-[80%] max-w-[280px] transform bg-[#111111] transition-transform duration-300 ease-in-out md:hidden ${
+        className={`fixed left-0 top-0 z-50 h-full w-[80%] max-w-[280px] transform bg-[#111111] transition-transform duration-300 ease-in-out ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -127,8 +116,8 @@ export default function Home() {
 
       {/* Main Content */}
       <div className="flex flex-1 flex-col">
-        {/* Mobile Header with Hamburger */}
-        <div className="flex items-center gap-4 border-b border-[#2a2a2a] bg-[#111111] p-4 md:hidden">
+        {/* Header with Hamburger */}
+        <div className="flex items-center gap-4 border-b border-[#2a2a2a] bg-[#111111] p-4">
           <Button
             variant="ghost"
             size="icon"
