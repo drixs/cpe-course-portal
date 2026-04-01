@@ -89,7 +89,7 @@ export default function Home() {
   }, [])
 
   return (
-    <div className="flex h-[90vh] max-h-[700px] w-full max-w-[450px] overflow-hidden rounded-xl bg-[#111111]">
+    <div className="flex h-[90vh] max-h-[700px] w-full max-w-[450px] overflow-hidden rounded-xl border border-[#2a2a2a] bg-[#111111]">
       {/* Sidebar Overlay */}
       {sidebarOpen && (
         <div
@@ -117,7 +117,7 @@ export default function Home() {
       {/* Main Content */}
       <div className="flex flex-1 flex-col">
         {/* Header with Hamburger */}
-        <div className="flex items-center gap-4 border-b border-[#2a2a2a] bg-[#111111] p-4">
+        <div className="flex items-center gap-4 border-b border-[#2a2a2a] bg-[#111111] p-2">
           <Button
             variant="ghost"
             size="icon"
