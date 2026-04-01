@@ -116,7 +116,7 @@ export default function Home() {
       {/* Main Content */}
       <div className="flex flex-1 flex-col">
         {/* Header with Hamburger and Upload */}
-        <div className="flex items-center gap-4 border-b border-[#2a2a2a] bg-[#111111] p-4">
+        <div className="flex items-center justify-between border-b border-[#2a2a2a] bg-[#111111] p-4">
           <Button
             variant="ghost"
             size="icon"
@@ -128,13 +128,10 @@ export default function Home() {
               <Menu className="h-6 w-6" />
             )}
           </Button>
-          <p className="text-sm font-medium text-[#f0f0f0]">
-            {selectedCourse ? selectedCourse.code : "Course Portal"}
-          </p>
           <Button
             variant="outline"
             size="sm"
-            className="ml-auto gap-2"
+            className="gap-2"
             disabled={!selectedCourse}
           >
             <Upload className="h-4 w-4" />
