@@ -40,7 +40,7 @@ export function CourseHeader({ course }: CourseHeaderProps) {
         {course.code} • {course.units} Units • {getYearSemesterLabel()}
       </p>
       <p className="mt-2 text-sm font-normal text-[#f0f0f0]">{course.title}</p>
-      <p className="mt-1 text-xs text-[#888888]">Instructor: {instructor}</p>
+      <p className="mt-1 text-xs text-[#888888]">{instructor}</p>
     </div>
   )
 }
