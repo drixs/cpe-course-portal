@@ -45,14 +45,13 @@ export default function Home() {
       }
     }
 
-    // Check if desktop on mount
-    const checkDesktop = () => {
+    // Keep sidebar closed on resize (only open via hamburger menu)
+    const handleResize = () => {
       setIsDesktop(window.innerWidth > 768)
-      setSidebarOpen(window.innerWidth > 768)
     }
-    checkDesktop()
-    window.addEventListener("resize", checkDesktop)
-    return () => window.removeEventListener("resize", checkDesktop)
+    handleResize()
+    window.addEventListener("resize", handleResize)
+    return () => window.removeEventListener("resize", handleResize)
   }, [])
 
   // Save to localStorage whenever state changes
