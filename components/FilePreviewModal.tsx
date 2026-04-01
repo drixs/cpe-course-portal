@@ -35,19 +35,19 @@ export function FilePreviewModal({
         <div className="space-y-4">
           <div className="space-y-2">
             <div>
-              <p className="text-xs font-medium text-gray-500">File Type</p>
+              <p className="text-xs font-medium text-[#888888]">File Type</p>
               <Badge variant="secondary" className="mt-1">
                 {file.fileType.toUpperCase()}
               </Badge>
             </div>
           </div>
           <div className="space-y-1">
-            <p className="text-xs font-medium text-gray-500">Size</p>
-            <p className="text-sm text-gray-900">{file.size}</p>
+            <p className="text-xs font-medium text-[#888888]">Size</p>
+            <p className="text-sm text-[#f0f0f0]">{file.size}</p>
           </div>
           <div className="space-y-1">
-            <p className="text-xs font-medium text-gray-500">Uploaded</p>
-            <p className="text-sm text-gray-900">{file.uploadedDate}</p>
+            <p className="text-xs font-medium text-[#888888]">Uploaded</p>
+            <p className="text-sm text-[#f0f0f0]">{file.uploadedDate}</p>
           </div>
           <Button
             className="mt-6 w-full gap-2"

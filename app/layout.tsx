@@ -13,7 +13,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className="flex min-h-screen items-center justify-center bg-[#0a0a0a]">
+        {children}
+      </body>
     </html>
   )
 }

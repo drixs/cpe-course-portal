@@ -89,9 +89,9 @@ export default function Home() {
   }, [])
 
   return (
-    <div className="flex h-screen bg-white">
+    <div className="flex h-[90vh] max-h-[700px] w-full max-w-[400px] overflow-hidden rounded-xl bg-[#111111]">
       {/* Desktop Sidebar */}
-      <div className="hidden w-64 md:flex md:flex-col">
+      <div className="hidden w-56 md:flex md:flex-col">
         <CourseSidebar
           courses={courses}
           selectedCourseId={selectedCourseId}
@@ -111,7 +111,7 @@ export default function Home() {
 
       {/* Mobile Sidebar */}
       <div
-        className={`fixed left-0 top-0 z-50 h-full w-64 transform bg-white transition-transform duration-300 ease-in-out md:hidden ${
+        className={`fixed left-0 top-0 z-50 h-full w-[80%] max-w-[280px] transform bg-[#111111] transition-transform duration-300 ease-in-out md:hidden ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -128,7 +128,7 @@ export default function Home() {
       {/* Main Content */}
       <div className="flex flex-1 flex-col">
         {/* Mobile Header with Hamburger */}
-        <div className="flex items-center gap-4 border-b border-gray-200 bg-white p-4 md:hidden">
+        <div className="flex items-center gap-4 border-b border-[#2a2a2a] bg-[#111111] p-4 md:hidden">
           <Button
             variant="ghost"
             size="icon"
@@ -140,7 +140,7 @@ export default function Home() {
               <Menu className="h-5 w-5" />
             )}
           </Button>
-          <p className="text-sm font-medium text-gray-900">
+          <p className="text-sm font-medium text-[#f0f0f0]">
             {selectedCourse ? selectedCourse.code : "Course Portal"}
           </p>
         </div>

@@ -69,7 +69,7 @@ export function FileGrid({
     <ScrollArea className="h-full">
       <div className="p-4">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-gray-900">Files</h2>
+          <h2 className="text-sm font-semibold text-[#f0f0f0]">Files</h2>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" className="gap-2">
@@ -96,12 +96,12 @@ export function FileGrid({
 
         {sortedFiles.length === 0 ? (
           <div className="flex h-32 items-center justify-center">
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-[#888888]">
               No files available for this course
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2">
             {sortedFiles.map((file) => (
               <FileCard
                 key={file.id}

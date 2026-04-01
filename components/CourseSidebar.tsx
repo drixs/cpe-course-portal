@@ -79,8 +79,8 @@ export function CourseSidebar({
   }
 
   return (
-    <div className="flex h-full flex-col border-r border-gray-200 bg-white">
-      <div className="border-b border-gray-200 p-4">
+    <div className="flex h-full flex-col border-r border-[#2a2a2a] bg-[#111111]">
+      <div className="border-b border-[#2a2a2a] p-4">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" className="w-full justify-between gap-2">
@@ -115,16 +115,16 @@ export function CourseSidebar({
               onClick={() => handleCourseSelect(course.id)}
               className={`w-full rounded-md px-3 py-2 text-left transition-colors ${
                 selectedCourseId === course.id
-                  ? "border-l-4 border-gray-900 bg-gray-100"
-                  : "hover:bg-gray-50"
+                  ? "border-l-4 border-[#f0f0f0] bg-[#1c1c1c]"
+                  : "hover:bg-[#242424]"
               }`}
             >
               <div className="flex flex-col gap-0.5">
-                <p className="text-xs font-semibold text-gray-900">
+                <p className="text-xs font-semibold text-[#f0f0f0]">
                   {course.code}
                 </p>
-                <p className="text-xs text-gray-600">{course.title}</p>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-[#888888]">{course.title}</p>
+                <p className="text-xs text-[#555555]">
                   {course.units} units • Year {course.year}
                 </p>
               </div>
