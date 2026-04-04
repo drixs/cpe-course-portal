@@ -34,7 +34,7 @@ export async function GET(
       id: file.id,
       fileName: file.file_name,
       fileType: file.file_type,
-      size: formatFileSize(file.file_size),
+      size: file.file_size,
       uploadedDate: new Date(file.uploaded_at).toISOString().split('T')[0],
       downloadUrl: file.download_url,
       description: file.description,
@@ -55,12 +55,4 @@ export async function GET(
       { status: 500 }
     );
   }
-}
-
-function formatFileSize(bytes: number): string {
-  if (bytes === 0) return '0 B';
-  const k = 1024;
-  const sizes = ['B', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
 }
