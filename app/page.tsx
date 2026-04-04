@@ -134,7 +134,7 @@ export default function Home() {
     setSidebarOpen(false)
   }, [])
 
-  const handleUpload = useCallback(async (file: File, password: string) => {
+  const handleUpload = useCallback(async (files: File[], password: string) => {
     if (!selectedCourseId) {
       setUploadError("Please select a course first")
       return
@@ -145,68 +145,84 @@ export default function Home() {
     setUploadProgress(0)
 
     try {
-      const formData = new FormData()
-      formData.append("password", password)
-      formData.append("courseId", selectedCourseId)
-      formData.append("file", file)
+      let totalSize = 0
+      let uploadedSize = 0
 
-      const xhr = new XMLHttpRequest()
-
-      // Track upload progress
-      xhr.upload.addEventListener("progress", (e) => {
-        if (e.lengthComputable) {
-          const percentComplete = (e.loaded / e.total) * 100
-          setUploadProgress(percentComplete)
-        }
+      // Calculate total file size for progress tracking
+      files.forEach((file) => {
+        totalSize += file.size
       })
 
-      // Handle completion
-      xhr.addEventListener("load", () => {
-        if (xhr.status === 200) {
-          const response = JSON.parse(xhr.responseText)
-          if (response.success) {
-            setUploadProgress(100)
-            // Wait for progress bar to complete animation
-            setTimeout(async () => {
-              setUploadProgress(0)
-              setIsUploadMode(false)
-              setIsUploading(false)
-              // Refresh file list
-              const refreshResponse = await fetch(`/api/files/${selectedCourseId}`)
-              const refreshData = await refreshResponse.json()
-              if (refreshData.success && refreshData.files) {
-                const converted = refreshData.files.map((f: any) => ({
-                  id: f.id,
-                  courseId: selectedCourseId,
-                  fileName: f.fileName,
-                  fileType: f.fileType,
-                  size: f.size,
-                  uploadedDate: f.uploadedDate,
-                  downloadUrl: f.downloadUrl,
-                }))
-                setDbFiles(converted)
+      // Upload each file sequentially
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i]
+        const formData = new FormData()
+        formData.append("password", password)
+        formData.append("courseId", selectedCourseId)
+        formData.append("file", file)
+
+        await new Promise<void>((resolve, reject) => {
+          const xhr = new XMLHttpRequest()
+
+          // Track upload progress
+          xhr.upload.addEventListener("progress", (e) => {
+            if (e.lengthComputable) {
+              const fileProgress = e.loaded
+              const totalProgress = (uploadedSize + fileProgress) / totalSize * 100
+              setUploadProgress(totalProgress)
+            }
+          })
+
+          // Handle completion
+          xhr.addEventListener("load", () => {
+            if (xhr.status === 200) {
+              const response = JSON.parse(xhr.responseText)
+              if (response.success) {
+                uploadedSize += file.size
+                resolve()
+              } else {
+                reject(new Error(response.error || "Upload failed"))
               }
-            }, 500)
-          } else {
-            setUploadError(response.error || "Upload failed")
-            setIsUploading(false)
-          }
-        } else {
-          const response = JSON.parse(xhr.responseText)
-          setUploadError(response.error || "Upload failed")
-          setIsUploading(false)
-        }
-      })
+            } else {
+              const response = JSON.parse(xhr.responseText)
+              reject(new Error(response.error || "Upload failed"))
+            }
+          })
 
-      xhr.addEventListener("error", () => {
-        setUploadError("Network error. Please check your connection and try again.")
+          xhr.addEventListener("error", () => {
+            reject(new Error("Network error. Please check your connection and try again."))
+          })
+
+          xhr.open("POST", "/api/upload")
+          xhr.send(formData)
+        })
+      }
+
+      // All files uploaded successfully
+      setUploadProgress(100)
+      // Wait for progress bar to complete animation
+      setTimeout(async () => {
+        setUploadProgress(0)
+        setIsUploadMode(false)
         setIsUploading(false)
-      })
-
-      xhr.open("POST", "/api/upload")
-      xhr.send(formData)
+        // Refresh file list
+        const refreshResponse = await fetch(`/api/files/${selectedCourseId}`)
+        const refreshData = await refreshResponse.json()
+        if (refreshData.success && refreshData.files) {
+          const converted = refreshData.files.map((f: any) => ({
+            id: f.id,
+            courseId: selectedCourseId,
+            fileName: f.fileName,
+            fileType: f.fileType,
+            size: f.size,
+            uploadedDate: f.uploadedDate,
+            downloadUrl: f.downloadUrl,
+          }))
+          setDbFiles(converted)
+        }
+      }, 500)
     } catch (err) {
-      setUploadError("Upload failed. Please try again.")
+      setUploadError(err instanceof Error ? err.message : "Upload failed. Please try again.")
       setIsUploading(false)
     }
   }, [selectedCourseId])
@@ -337,6 +353,7 @@ export default function Home() {
                     onUpload={handleUpload}
                     isUploading={isUploading}
                     error={uploadError}
+                    courseCode={selectedCourse?.code}
                   />
                 </div>
               )}
