@@ -208,7 +208,9 @@ export default function Home() {
         // Refresh file list
         const refreshResponse = await fetch(`/api/files/${selectedCourseId}`)
         const refreshData = await refreshResponse.json()
+        console.log('Refresh response:', { refreshData, selectedCourseId })
         if (refreshData.success && refreshData.files) {
+          console.log('Files received:', refreshData.files)
           const converted = refreshData.files.map((f: any) => ({
             id: f.id,
             courseId: selectedCourseId,
@@ -218,7 +220,10 @@ export default function Home() {
             uploadedDate: f.uploadedDate,
             downloadUrl: f.downloadUrl,
           }))
+          console.log('Converted files:', converted)
           setDbFiles(converted)
+        } else {
+          console.warn('Refresh failed or no files returned:', { success: refreshData.success, files: refreshData.files })
         }
       }, 500)
     } catch (err) {
@@ -302,7 +307,7 @@ export default function Home() {
           </Button>
           {isUploading ? (
             <span className="relative z-10 text-xs text-[#f0f0f0]">
-              {uploadProgress === 100 ? "Upload Complete" : `Uploading.. ${uploadProgress}%`}
+              {Math.round(uploadProgress) === 100 ? "Upload Complete" : `Uploading.. ${Math.round(Math.min(uploadProgress, 100))}%`}
             </span>
           ) : (
             <Button
