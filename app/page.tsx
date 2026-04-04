@@ -36,11 +36,6 @@ export default function Home() {
   const [isUploading, setIsUploading] = useState(false)
   const [uploadProgress, setUploadProgress] = useState(0)
   const [uploadError, setUploadError] = useState<string | null>(null)
-  const [experimentalProgressIndex, setExperimentalProgressIndex] = useState(0)
-  const [isSimulating, setIsSimulating] = useState(false)
-  const [simulatedProgress, setSimulatedProgress] = useState(0)
-  const progressValues = [0, 30, 60, 80, 100]
-  const currentExperimentalProgress = isSimulating ? simulatedProgress : progressValues[experimentalProgressIndex]
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -111,22 +106,6 @@ export default function Home() {
     fetchFiles()
   }, [selectedCourseId])
 
-  // Simulate progress from 0 to 100
-  useEffect(() => {
-    if (!isSimulating) return
-
-    const interval = setInterval(() => {
-      setSimulatedProgress((prev) => {
-        if (prev >= 100) {
-          setIsSimulating(false)
-          return 100
-        }
-        return prev + 10
-      })
-    }, 300)
-
-    return () => clearInterval(interval)
-  }, [isSimulating])
 
   const courseFiles = useMemo(
     () => {
@@ -271,14 +250,14 @@ export default function Home() {
         {/* Header with Icon and Text Button */}
         <div className="relative rounded-[16px] border border-[#262626] h-16 px-4 flex items-center justify-between overflow-hidden" style={{ borderWidth: '0.5px' }}>
           {/* Progress Bar Background */}
-          {(isUploading || experimentalProgressIndex > 0 || isSimulating) && (
+          {isUploading && (
             <div
-              className="absolute inset-0 transition-all duration-200 ease-in-out"
+              className="absolute inset-0 transition-all duration-300 ease-in-out"
               style={{
-                width: `${isUploading ? uploadProgress : currentExperimentalProgress}%`,
+                width: `${uploadProgress}%`,
                 backgroundColor:
                   uploadError ? "#7A0103" :
-                  (isUploading ? uploadProgress : currentExperimentalProgress) === 100 ? "#024700" : "#3a3a3a",
+                  uploadProgress === 100 ? "#024700" : "#3a3a3a",
                 zIndex: 0,
               }}
             />
@@ -305,9 +284,9 @@ export default function Home() {
               <IconMenu className="h-6 w-6" />
             )}
           </Button>
-          {(isUploading || isSimulating || experimentalProgressIndex > 0) ? (
+          {isUploading ? (
             <span className="relative z-10 text-xs text-[#f0f0f0]">
-              {(isUploading ? uploadProgress : currentExperimentalProgress) === 100 ? "Upload Complete" : `Uploading.. ${isUploading ? uploadProgress : currentExperimentalProgress}%`}
+              {uploadProgress === 100 ? "Upload Complete" : `Uploading.. ${uploadProgress}%`}
             </span>
           ) : (
             <Button
@@ -374,48 +353,6 @@ export default function Home() {
         open={fileModalOpen}
         onOpenChange={setFileModalOpen}
       />
-
-      {/* Experimental Progress Controls */}
-      <div className="fixed bottom-4 right-4 flex gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() =>
-            setExperimentalProgressIndex((prev) =>
-              prev > 0 ? prev - 1 : 0
-            )
-          }
-          disabled={experimentalProgressIndex === 0}
-        >
-          - Progress
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() =>
-            setExperimentalProgressIndex((prev) =>
-              prev < progressValues.length - 1 ? prev + 1 : prev
-            )
-          }
-          disabled={experimentalProgressIndex === progressValues.length - 1}
-        >
-          + Progress
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setSimulatedProgress(0)
-            setIsSimulating(true)
-          }}
-          disabled={isSimulating}
-        >
-          Simulate Progress
-        </Button>
-        <span className="flex items-center px-2 text-xs text-[#888888]">
-          {currentExperimentalProgress}%
-        </span>
-      </div>
     </div>
   )
 }
