@@ -8,10 +8,11 @@ import { CourseHeader } from "@/components/CourseHeader"
 import { FileGrid } from "@/components/FileGrid"
 import { FilePreviewModal } from "@/components/FilePreviewModal"
 import { EmptyState } from "@/components/EmptyState"
-import { UploadModal } from "@/components/UploadModal"
+import { UploadView } from "@/components/UploadView"
 import { Button } from "@/components/ui/button"
 import { CourseFile } from "@/app/data/files"
-import { Menu, X, Upload } from "lucide-react"
+import { Menu, X, ArrowLeft } from "lucide-react"
+import "@/app/animations.css"
 
 type CourseSortType =
   | "year-semester-code"
@@ -28,9 +29,12 @@ export default function Home() {
   const [fileSort, setFileSort] = useState<FileSortType>("date-newest")
   const [selectedFile, setSelectedFile] = useState<CourseFile | null>(null)
   const [fileModalOpen, setFileModalOpen] = useState(false)
-  const [uploadModalOpen, setUploadModalOpen] = useState(false)
+  const [isUploadMode, setIsUploadMode] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [isDesktop, setIsDesktop] = useState(true)
+  const [isUploading, setIsUploading] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState(0)
+  const [uploadError, setUploadError] = useState<string | null>(null)
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -128,6 +132,91 @@ export default function Home() {
     setSidebarOpen(false)
   }, [])
 
+  const handleUpload = useCallback(async (file: File, password: string) => {
+    if (!selectedCourseId) {
+      setUploadError("Please select a course first")
+      return
+    }
+
+    setIsUploading(true)
+    setUploadError(null)
+    setUploadProgress(0)
+
+    try {
+      const formData = new FormData()
+      formData.append("password", password)
+      formData.append("courseId", selectedCourseId)
+      formData.append("file", file)
+
+      const xhr = new XMLHttpRequest()
+
+      // Track upload progress
+      xhr.upload.addEventListener("progress", (e) => {
+        if (e.lengthComputable) {
+          const percentComplete = (e.loaded / e.total) * 100
+          setUploadProgress(percentComplete)
+        }
+      })
+
+      // Handle completion
+      xhr.addEventListener("load", () => {
+        if (xhr.status === 200) {
+          const response = JSON.parse(xhr.responseText)
+          if (response.success) {
+            setUploadProgress(100)
+            // Wait for progress bar to complete animation
+            setTimeout(async () => {
+              setUploadProgress(0)
+              setIsUploadMode(false)
+              setIsUploading(false)
+              // Refresh file list
+              const refreshResponse = await fetch(`/api/files/${selectedCourseId}`)
+              const refreshData = await refreshResponse.json()
+              if (refreshData.success && refreshData.files) {
+                const converted = refreshData.files.map((f: any) => ({
+                  id: f.id,
+                  courseId: selectedCourseId,
+                  fileName: f.fileName,
+                  fileType: f.fileType,
+                  size: f.size,
+                  uploadedDate: f.uploadedDate,
+                  downloadUrl: f.downloadUrl,
+                }))
+                setDbFiles(converted)
+              }
+            }, 500)
+          } else {
+            setUploadError(response.error || "Upload failed")
+            setIsUploading(false)
+          }
+        } else {
+          const response = JSON.parse(xhr.responseText)
+          setUploadError(response.error || "Upload failed")
+          setIsUploading(false)
+        }
+      })
+
+      xhr.addEventListener("error", () => {
+        setUploadError("Network error. Please check your connection and try again.")
+        setIsUploading(false)
+      })
+
+      xhr.open("POST", "/api/upload")
+      xhr.send(formData)
+    } catch (err) {
+      setUploadError("Upload failed. Please try again.")
+      setIsUploading(false)
+    }
+  }, [selectedCourseId])
+
+  const handleExitUploadMode = useCallback(() => {
+    if (!isUploading) {
+      setIsUploadMode(false)
+      setUploadProgress(0)
+      setUploadError(null)
+    }
+  }, [isUploading])
+
   return (
     <div className="flex h-[90vh] max-h-[700px] w-full max-w-[450px] overflow-hidden rounded-xl border border-[#2a2a2a] bg-[#111111]">
       {/* Sidebar Overlay */}
@@ -156,42 +245,96 @@ export default function Home() {
 
       {/* Main Content */}
       <div className="flex flex-1 flex-col">
-        {/* Header with Hamburger and Upload */}
-        <div className="flex items-center justify-between border-b border-[#2a2a2a] bg-[#111111] p-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-          >
-            {sidebarOpen ? (
-              <X className="h-6 w-6" />
-            ) : (
-              <Menu className="h-6 w-6" />
-            )}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-2"
-            onClick={() => setUploadModalOpen(true)}
-            disabled={!selectedCourse}
-          >
-            <Upload className="h-4 w-4" />
-            <span className="text-xs">Upload</span>
-          </Button>
+        {/* Header with Icon and Text Button */}
+        <div className="relative">
+          {/* Progress Bar */}
+          {isUploading && (
+            <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#1c1c1c]">
+              <div
+                className={`h-full progress-bar transition-all duration-200 ease-in-out ${
+                  uploadProgress === 100 ? "complete" : ""
+                }`}
+                style={{
+                  width: `${uploadProgress}%`,
+                  backgroundColor: uploadProgress === 100 ? "#10b981" : "#f0f0f0",
+                }}
+              />
+            </div>
+          )}
+
+          <div className="flex items-center justify-between border-b border-[#2a2a2a] bg-[#111111] p-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => {
+                if (isUploadMode) {
+                  handleExitUploadMode()
+                } else {
+                  setSidebarOpen(!sidebarOpen)
+                }
+              }}
+              disabled={isUploading}
+              className={isUploading ? "opacity-50 cursor-not-allowed" : ""}
+            >
+              {isUploadMode ? (
+                <ArrowLeft className="h-6 w-6" />
+              ) : sidebarOpen ? (
+                <X className="h-6 w-6" />
+              ) : (
+                <Menu className="h-6 w-6" />
+              )}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                if (isUploadMode) {
+                  handleExitUploadMode()
+                } else {
+                  setIsUploadMode(true)
+                }
+              }}
+              disabled={!selectedCourse || isUploading}
+              className={isUploading ? "opacity-50 cursor-not-allowed" : ""}
+            >
+              <span className="text-xs">
+                {isUploadMode ? "Back to Course" : "Upload"}
+              </span>
+            </Button>
+          </div>
         </div>
 
-        {/* Content Area */}
-        <div className="flex flex-1 flex-col overflow-hidden">
+        {/* Content Area with View Switching */}
+        <div className="flex flex-1 flex-col overflow-hidden relative">
           {selectedCourse ? (
             <>
-              <CourseHeader course={selectedCourse} />
-              <FileGrid
-                files={courseFiles}
-                currentSort={fileSort}
-                onSortChange={setFileSort}
-                onFileClick={handleFileClick}
-              />
+              {!isUploadMode && (
+                <div
+                  key="default-view"
+                  className="view-container view-enter flex flex-1 flex-col overflow-hidden"
+                >
+                  <CourseHeader course={selectedCourse} />
+                  <FileGrid
+                    files={courseFiles}
+                    currentSort={fileSort}
+                    onSortChange={setFileSort}
+                    onFileClick={handleFileClick}
+                  />
+                </div>
+              )}
+
+              {isUploadMode && (
+                <div
+                  key="upload-view"
+                  className="view-container view-enter flex flex-1 flex-col overflow-auto"
+                >
+                  <UploadView
+                    onUpload={handleUpload}
+                    isUploading={isUploading}
+                    error={uploadError}
+                  />
+                </div>
+              )}
             </>
           ) : (
             <EmptyState />
@@ -204,14 +347,6 @@ export default function Home() {
         file={selectedFile}
         open={fileModalOpen}
         onOpenChange={setFileModalOpen}
-      />
-
-      {/* Upload Modal */}
-      <UploadModal
-        open={uploadModalOpen}
-        onOpenChange={setUploadModalOpen}
-        selectedCourseId={selectedCourseId}
-        courseCode={selectedCourse?.code}
       />
     </div>
   )

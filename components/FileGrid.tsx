@@ -103,11 +103,12 @@ export function FileGrid({
         ) : (
           <div className="grid grid-cols-1 gap-4">
             {sortedFiles.map((file) => (
-              <FileCard
-                key={file.id}
-                file={file}
-                onClick={() => onFileClick(file)}
-              />
+              <div key={file.id} className="file-item">
+                <FileCard
+                  file={file}
+                  onClick={() => onFileClick(file)}
+                />
+              </div>
             ))}
           </div>
         )}
