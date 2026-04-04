@@ -200,32 +200,49 @@ export default function Home() {
 
       // All files uploaded successfully
       setUploadProgress(100)
-      // Wait for progress bar to complete animation
+      // Wait for progress bar to complete animation and database to replicate
       setTimeout(async () => {
         setUploadProgress(0)
         setIsUploadMode(false)
         setIsUploading(false)
-        // Refresh file list
-        const refreshResponse = await fetch(`/api/files/${selectedCourseId}`)
-        const refreshData = await refreshResponse.json()
-        console.log('Refresh response:', { refreshData, selectedCourseId })
-        if (refreshData.success && refreshData.files) {
-          console.log('Files received:', refreshData.files)
-          const converted = refreshData.files.map((f: any) => ({
-            id: f.id,
-            courseId: selectedCourseId,
-            fileName: f.fileName,
-            fileType: f.fileType,
-            size: f.size,
-            uploadedDate: f.uploadedDate,
-            downloadUrl: f.downloadUrl,
-          }))
-          console.log('Converted files:', converted)
-          setDbFiles(converted)
-        } else {
-          console.warn('Refresh failed or no files returned:', { success: refreshData.success, files: refreshData.files })
+
+        // Retry mechanism for file list refresh
+        let retries = 0
+        const maxRetries = 3
+        let refreshData = null
+
+        while (retries < maxRetries) {
+          const refreshResponse = await fetch(`/api/files/${selectedCourseId}`)
+          refreshData = await refreshResponse.json()
+          console.log(`Refresh attempt ${retries + 1}:`, { refreshData, selectedCourseId })
+
+          if (refreshData.success && refreshData.files && refreshData.files.length > 0) {
+            console.log('Files received:', refreshData.files)
+            const converted = refreshData.files.map((f: any) => ({
+              id: f.id,
+              courseId: selectedCourseId,
+              fileName: f.fileName,
+              fileType: f.fileType,
+              size: f.size,
+              uploadedDate: f.uploadedDate,
+              downloadUrl: f.downloadUrl,
+            }))
+            console.log('Converted files:', converted)
+            setDbFiles(converted)
+            break
+          }
+
+          retries++
+          if (retries < maxRetries) {
+            // Wait before retrying
+            await new Promise(resolve => setTimeout(resolve, 1000))
+          }
         }
-      }, 500)
+
+        if (!refreshData?.files || refreshData.files.length === 0) {
+          console.warn('Failed to fetch files after retries')
+        }
+      }, 1500)
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : "Upload failed. Please try again.")
       setIsUploading(false)
