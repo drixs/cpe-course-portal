@@ -7,6 +7,7 @@ export async function GET(
 ) {
   try {
     const courseId = params.courseId;
+    console.log('GET /api/files - courseId:', courseId)
 
     if (!courseId) {
       return NextResponse.json(
@@ -15,11 +16,14 @@ export async function GET(
       );
     }
 
+    console.log('Querying files where course_id =', courseId)
     const { data, error } = await supabase
       .from('files')
       .select('*')
       .eq('course_id', courseId)
       .order('uploaded_at', { ascending: false });
+
+    console.log('Query result:', { dataLength: data?.length, error, courseId })
 
     if (error) {
       console.error('Database error:', error);
