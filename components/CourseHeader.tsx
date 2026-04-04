@@ -16,12 +16,12 @@ export function CourseHeader({ course }: CourseHeaderProps) {
   const instructor = instructors[course.code] || "TBA"
 
   return (
-    <div className="border-b border-[#2a2a2a] bg-[#111111] p-4">
-      <p className="text-xs text-[#888888]">
+    <div className="px-4 py-5 flex flex-col gap-1" style={{ borderBottom: '0.5px solid #262626' }}>
+      <p style={{ fontSize: '16px', color: '#ffffff', lineHeight: '130%' }}>{course.title}</p>
+      <p style={{ fontSize: '15px', color: '#5D5D5D' }}>
         {course.code} • {course.units} Units • {getYearSemesterLabel()}
       </p>
-      <p className="mt-2 text-sm font-normal text-[#f0f0f0]">{course.title}</p>
-      <p className="mt-1 text-xs text-[#888888]">{instructor}</p>
+      <p style={{ fontSize: '13px', color: '#5D5D5D' }}>{instructor}</p>
     </div>
   )
 }

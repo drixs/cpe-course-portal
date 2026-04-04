@@ -11,7 +11,8 @@ import { EmptyState } from "@/components/EmptyState"
 import { UploadView } from "@/components/UploadView"
 import { Button } from "@/components/ui/button"
 import { CourseFile } from "@/app/data/files"
-import { Menu, X, ArrowLeft } from "lucide-react"
+import { IconMenu } from "@tabler/icons-react"
+import { X, ArrowLeft } from "lucide-react"
 import "@/app/animations.css"
 
 type CourseSortType =
@@ -35,6 +36,11 @@ export default function Home() {
   const [isUploading, setIsUploading] = useState(false)
   const [uploadProgress, setUploadProgress] = useState(0)
   const [uploadError, setUploadError] = useState<string | null>(null)
+  const [experimentalProgressIndex, setExperimentalProgressIndex] = useState(0)
+  const [isSimulating, setIsSimulating] = useState(false)
+  const [simulatedProgress, setSimulatedProgress] = useState(0)
+  const progressValues = [0, 30, 60, 80, 100]
+  const currentExperimentalProgress = isSimulating ? simulatedProgress : progressValues[experimentalProgressIndex]
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -104,6 +110,23 @@ export default function Home() {
 
     fetchFiles()
   }, [selectedCourseId])
+
+  // Simulate progress from 0 to 100
+  useEffect(() => {
+    if (!isSimulating) return
+
+    const interval = setInterval(() => {
+      setSimulatedProgress((prev) => {
+        if (prev >= 100) {
+          setIsSimulating(false)
+          return 100
+        }
+        return prev + 10
+      })
+    }, 300)
+
+    return () => clearInterval(interval)
+  }, [isSimulating])
 
   const courseFiles = useMemo(
     () => {
@@ -218,7 +241,7 @@ export default function Home() {
   }, [isUploading])
 
   return (
-    <div className="flex h-[90vh] max-h-[700px] w-full max-w-[450px] overflow-hidden rounded-xl border border-[#2a2a2a] bg-[#111111]">
+    <div className="flex h-[90vh] max-h-[700px] w-full max-w-[450px] overflow-hidden rounded-xl">
       {/* Sidebar Overlay */}
       {sidebarOpen && (
         <div
@@ -229,7 +252,7 @@ export default function Home() {
 
       {/* Sidebar - Hidden by default on all screens */}
       <div
-        className={`fixed left-0 top-0 z-50 h-full w-[80%] max-w-[280px] transform bg-[#111111] transition-transform duration-300 ease-in-out ${
+        className={`fixed left-0 top-0 z-50 h-full w-[80%] max-w-[280px] transform transition-transform duration-300 ease-in-out ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -244,46 +267,49 @@ export default function Home() {
       </div>
 
       {/* Main Content */}
-      <div className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col gap-4">
         {/* Header with Icon and Text Button */}
-        <div className="relative">
-          {/* Progress Bar */}
-          {isUploading && (
-            <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#1c1c1c]">
-              <div
-                className={`h-full progress-bar transition-all duration-200 ease-in-out ${
-                  uploadProgress === 100 ? "complete" : ""
-                }`}
-                style={{
-                  width: `${uploadProgress}%`,
-                  backgroundColor: uploadProgress === 100 ? "#10b981" : "#f0f0f0",
-                }}
-              />
-            </div>
+        <div className="relative rounded-[16px] border border-[#262626] h-16 px-4 flex items-center justify-between overflow-hidden" style={{ borderWidth: '0.5px' }}>
+          {/* Progress Bar Background */}
+          {(isUploading || experimentalProgressIndex > 0 || isSimulating) && (
+            <div
+              className="absolute inset-0 transition-all duration-200 ease-in-out"
+              style={{
+                width: `${isUploading ? uploadProgress : currentExperimentalProgress}%`,
+                backgroundColor:
+                  uploadError ? "#7A0103" :
+                  (isUploading ? uploadProgress : currentExperimentalProgress) === 100 ? "#024700" : "#3a3a3a",
+                zIndex: 0,
+              }}
+            />
           )}
 
-          <div className="flex items-center justify-between border-b border-[#2a2a2a] bg-[#111111] p-4">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => {
-                if (isUploadMode) {
-                  handleExitUploadMode()
-                } else {
-                  setSidebarOpen(!sidebarOpen)
-                }
-              }}
-              disabled={isUploading}
-              className={isUploading ? "opacity-50 cursor-not-allowed" : ""}
-            >
-              {isUploadMode ? (
-                <ArrowLeft className="h-6 w-6" />
-              ) : sidebarOpen ? (
-                <X className="h-6 w-6" />
-              ) : (
-                <Menu className="h-6 w-6" />
-              )}
-            </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => {
+              if (isUploadMode) {
+                handleExitUploadMode()
+              } else {
+                setSidebarOpen(!sidebarOpen)
+              }
+            }}
+            disabled={isUploading}
+            className={`relative z-10 ${isUploading ? "opacity-50 cursor-not-allowed" : ""}`}
+          >
+            {isUploadMode ? (
+              <ArrowLeft className="h-6 w-6" />
+            ) : sidebarOpen ? (
+              <X className="h-6 w-6" />
+            ) : (
+              <IconMenu className="h-6 w-6" />
+            )}
+          </Button>
+          {(isUploading || isSimulating || experimentalProgressIndex > 0) ? (
+            <span className="relative z-10 text-xs text-[#f0f0f0]">
+              {(isUploading ? uploadProgress : currentExperimentalProgress) === 100 ? "Upload Complete" : `Uploading.. ${isUploading ? uploadProgress : currentExperimentalProgress}%`}
+            </span>
+          ) : (
             <Button
               variant="outline"
               size="sm"
@@ -295,17 +321,17 @@ export default function Home() {
                 }
               }}
               disabled={!selectedCourse || isUploading}
-              className={isUploading ? "opacity-50 cursor-not-allowed" : ""}
+              className={`relative z-10 ${isUploading ? "opacity-50 cursor-not-allowed" : ""}`}
             >
               <span className="text-xs">
                 {isUploadMode ? "Back to Course" : "Upload"}
               </span>
             </Button>
-          </div>
+          )}
         </div>
 
         {/* Content Area with View Switching */}
-        <div className="flex flex-1 flex-col overflow-hidden relative">
+        <div className="flex flex-1 flex-col overflow-hidden relative rounded-[16px] border border-[#262626]" style={{ borderWidth: '0.5px' }}>
           {selectedCourse ? (
             <>
               {!isUploadMode && (
@@ -348,6 +374,48 @@ export default function Home() {
         open={fileModalOpen}
         onOpenChange={setFileModalOpen}
       />
+
+      {/* Experimental Progress Controls */}
+      <div className="fixed bottom-4 right-4 flex gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() =>
+            setExperimentalProgressIndex((prev) =>
+              prev > 0 ? prev - 1 : 0
+            )
+          }
+          disabled={experimentalProgressIndex === 0}
+        >
+          - Progress
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() =>
+            setExperimentalProgressIndex((prev) =>
+              prev < progressValues.length - 1 ? prev + 1 : prev
+            )
+          }
+          disabled={experimentalProgressIndex === progressValues.length - 1}
+        >
+          + Progress
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setSimulatedProgress(0)
+            setIsSimulating(true)
+          }}
+          disabled={isSimulating}
+        >
+          Simulate Progress
+        </Button>
+        <span className="flex items-center px-2 text-xs text-[#888888]">
+          {currentExperimentalProgress}%
+        </span>
+      </div>
     </div>
   )
 }
