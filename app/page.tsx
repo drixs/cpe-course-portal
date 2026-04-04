@@ -200,48 +200,61 @@ export default function Home() {
 
       // All files uploaded successfully
       setUploadProgress(100)
-      // Wait for progress bar to complete animation and database to replicate
-      setTimeout(async () => {
+
+      // Refresh file list after upload completes
+      const refreshFiles = async () => {
+        try {
+          console.log('Starting file refresh for courseId:', selectedCourseId)
+
+          // Retry mechanism for file list refresh
+          let retries = 0
+          const maxRetries = 3
+          let refreshData = null
+
+          while (retries < maxRetries) {
+            console.log(`Fetch attempt ${retries + 1} of ${maxRetries}`)
+            const refreshResponse = await fetch(`/api/files/${selectedCourseId}`)
+            refreshData = await refreshResponse.json()
+            console.log(`Refresh attempt ${retries + 1}:`, { refreshData, selectedCourseId })
+
+            if (refreshData.success && refreshData.files && refreshData.files.length > 0) {
+              console.log('Files received:', refreshData.files)
+              const converted = refreshData.files.map((f: any) => ({
+                id: f.id,
+                courseId: selectedCourseId,
+                fileName: f.fileName,
+                fileType: f.fileType,
+                size: f.size,
+                uploadedDate: f.uploadedDate,
+                downloadUrl: f.downloadUrl,
+              }))
+              console.log('Converted files:', converted)
+              setDbFiles(converted)
+              break
+            }
+
+            retries++
+            if (retries < maxRetries) {
+              console.log(`Waiting 1 second before retry ${retries + 1}...`)
+              await new Promise(resolve => setTimeout(resolve, 1000))
+            }
+          }
+
+          if (!refreshData?.files || refreshData.files.length === 0) {
+            console.warn('Failed to fetch files after retries')
+          }
+        } catch (error) {
+          console.error('Error refreshing files:', error)
+        }
+      }
+
+      // Wait for progress bar animation, then refresh files
+      setTimeout(() => {
         setUploadProgress(0)
         setIsUploadMode(false)
         setIsUploading(false)
-
-        // Retry mechanism for file list refresh
-        let retries = 0
-        const maxRetries = 3
-        let refreshData = null
-
-        while (retries < maxRetries) {
-          const refreshResponse = await fetch(`/api/files/${selectedCourseId}`)
-          refreshData = await refreshResponse.json()
-          console.log(`Refresh attempt ${retries + 1}:`, { refreshData, selectedCourseId })
-
-          if (refreshData.success && refreshData.files && refreshData.files.length > 0) {
-            console.log('Files received:', refreshData.files)
-            const converted = refreshData.files.map((f: any) => ({
-              id: f.id,
-              courseId: selectedCourseId,
-              fileName: f.fileName,
-              fileType: f.fileType,
-              size: f.size,
-              uploadedDate: f.uploadedDate,
-              downloadUrl: f.downloadUrl,
-            }))
-            console.log('Converted files:', converted)
-            setDbFiles(converted)
-            break
-          }
-
-          retries++
-          if (retries < maxRetries) {
-            // Wait before retrying
-            await new Promise(resolve => setTimeout(resolve, 1000))
-          }
-        }
-
-        if (!refreshData?.files || refreshData.files.length === 0) {
-          console.warn('Failed to fetch files after retries')
-        }
+        console.log('Starting refresh after upload timeout')
+        refreshFiles()
       }, 1500)
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : "Upload failed. Please try again.")
