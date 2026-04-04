@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -9,23 +9,29 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { courses } from '@/app/data/courses';
+import { Eye, EyeOff } from 'lucide-react';
 
 interface UploadModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  selectedCourseId: string | null;
+  courseCode?: string;
 }
 
-export function UploadModal({ open, onOpenChange }: UploadModalProps) {
-  const [password, setPassword] = useState('');
-  const [courseId, setCourseId] = useState('');
+export function UploadModal({
+  open,
+  onOpenChange,
+  selectedCourseId,
+  courseCode
+}: UploadModalProps) {
   const [file, setFile] = useState<File | null>(null);
-  const [customFileName, setCustomFileName] = useState('');
-  const [description, setDescription] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [progress, setProgress] = useState(0);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -61,7 +67,7 @@ export function UploadModal({ open, onOpenChange }: UploadModalProps) {
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!password || !courseId || !file) {
+    if (!password || !file || !selectedCourseId) {
       setError('Please fill in all required fields');
       return;
     }
@@ -73,10 +79,8 @@ export function UploadModal({ open, onOpenChange }: UploadModalProps) {
     try {
       const formData = new FormData();
       formData.append('password', password);
-      formData.append('courseId', courseId);
+      formData.append('courseId', selectedCourseId);
       formData.append('file', file);
-      if (customFileName) formData.append('customFileName', customFileName);
-      if (description) formData.append('description', description);
 
       const xhr = new XMLHttpRequest();
 
@@ -97,10 +101,7 @@ export function UploadModal({ open, onOpenChange }: UploadModalProps) {
             // Reset form
             setTimeout(() => {
               setPassword('');
-              setCourseId('');
               setFile(null);
-              setCustomFileName('');
-              setDescription('');
               setProgress(0);
               setSuccess(false);
               onOpenChange(false);
@@ -136,99 +137,48 @@ export function UploadModal({ open, onOpenChange }: UploadModalProps) {
         <DialogHeader>
           <DialogTitle className="text-[#f0f0f0]">Upload Course Material</DialogTitle>
           <DialogDescription className="text-[#888888]">
-            Add files to a course. Only instructors can upload.
+            {courseCode ? `Uploading to ${courseCode}` : 'Select a course first to upload files'}
           </DialogDescription>
         </DialogHeader>
 
-        {success ? (
+        {!selectedCourseId ? (
+          <div className="py-8 text-center">
+            <p className="text-[#888888]">Please select a course to upload files.</p>
+          </div>
+        ) : success ? (
           <div className="py-8 text-center">
             <p className="text-green-500 font-semibold mb-2">✓ File uploaded successfully!</p>
             <p className="text-[#888888] text-sm">The file will appear in the course grid shortly.</p>
           </div>
         ) : (
           <form onSubmit={handleUpload} className="space-y-4">
-            {/* Password */}
-            <div>
-              <label className="block text-sm font-medium text-[#f0f0f0] mb-2">
-                Password *
-              </label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter admin password"
-                disabled={uploading}
-                className="w-full px-3 py-2 bg-[#1c1c1c] border border-[#2a2a2a] rounded text-[#f0f0f0] placeholder-[#555555] focus:outline-none focus:border-[#3a3a3a]"
-              />
-            </div>
-
-            {/* Course Selection */}
-            <div>
-              <label className="block text-sm font-medium text-[#f0f0f0] mb-2">
-                Course *
-              </label>
-              <select
-                value={courseId}
-                onChange={(e) => setCourseId(e.target.value)}
-                disabled={uploading}
-                className="w-full px-3 py-2 bg-[#1c1c1c] border border-[#2a2a2a] rounded text-[#f0f0f0] focus:outline-none focus:border-[#3a3a3a]"
-              >
-                <option value="">Select a course</option>
-                {courses.map((course) => (
-                  <option key={course.id} value={course.id}>
-                    {course.code} - {course.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-
             {/* File Input */}
             <div>
               <label className="block text-sm font-medium text-[#f0f0f0] mb-2">
-                File *
+                Choose File *
               </label>
               <input
+                ref={fileInputRef}
                 type="file"
                 onChange={handleFileChange}
                 disabled={uploading}
                 accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.zip"
-                className="w-full px-3 py-2 bg-[#1c1c1c] border border-[#2a2a2a] rounded text-[#f0f0f0] focus:outline-none focus:border-[#3a3a3a]"
+                className="hidden"
               />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploading}
+                className="w-full justify-start text-[#888888]"
+              >
+                {file ? file.name : 'Select a file...'}
+              </Button>
               {file && (
-                <p className="text-xs text-[#888888] mt-1">
-                  {file.name} ({(file.size / 1024 / 1024).toFixed(2)} MB)
+                <p className="text-xs text-[#888888] mt-2">
+                  {(file.size / 1024 / 1024).toFixed(2)} MB
                 </p>
               )}
-            </div>
-
-            {/* Custom File Name (Optional) */}
-            <div>
-              <label className="block text-sm font-medium text-[#f0f0f0] mb-2">
-                Custom filename (optional)
-              </label>
-              <input
-                type="text"
-                value={customFileName}
-                onChange={(e) => setCustomFileName(e.target.value)}
-                placeholder="Leave blank to use original filename"
-                disabled={uploading}
-                className="w-full px-3 py-2 bg-[#1c1c1c] border border-[#2a2a2a] rounded text-[#f0f0f0] placeholder-[#555555] focus:outline-none focus:border-[#3a3a3a]"
-              />
-            </div>
-
-            {/* Description (Optional) */}
-            <div>
-              <label className="block text-sm font-medium text-[#f0f0f0] mb-2">
-                Description (optional)
-              </label>
-              <textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Add a brief description"
-                disabled={uploading}
-                rows={3}
-                className="w-full px-3 py-2 bg-[#1c1c1c] border border-[#2a2a2a] rounded text-[#f0f0f0] placeholder-[#555555] focus:outline-none focus:border-[#3a3a3a]"
-              />
             </div>
 
             {/* Progress Bar */}
@@ -252,6 +202,35 @@ export function UploadModal({ open, onOpenChange }: UploadModalProps) {
                 <p className="text-sm text-red-400">{error}</p>
               </div>
             )}
+
+            {/* Password */}
+            <div>
+              <label className="block text-sm font-medium text-[#f0f0f0] mb-2">
+                Password *
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter admin password"
+                  disabled={uploading}
+                  className="w-full px-3 py-2 pr-10 bg-[#1c1c1c] border border-[#2a2a2a] rounded text-[#f0f0f0] placeholder-[#555555] focus:outline-none focus:border-[#3a3a3a]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  disabled={uploading}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-[#888888] hover:text-[#f0f0f0]"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+            </div>
 
             {/* Buttons */}
             <div className="flex gap-2 pt-4">

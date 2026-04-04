@@ -42,7 +42,7 @@ export async function DELETE(
 
     // Delete from Firebase Storage
     try {
-      const fileRef = ref(storage, data.firebaseStoragePath);
+      const fileRef = ref(storage, data.firebase_storage_path);
       await deleteObject(fileRef);
     } catch (storageError) {
       console.error('Firebase deletion error:', storageError);

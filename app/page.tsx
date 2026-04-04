@@ -67,9 +67,48 @@ export default function Home() {
     [selectedCourseId]
   )
 
+  const [dbFiles, setDbFiles] = useState<CourseFile[]>([])
+
+  // Fetch uploaded files from database
+  useEffect(() => {
+    if (!selectedCourseId) {
+      setDbFiles([])
+      return
+    }
+
+    const fetchFiles = async () => {
+      try {
+        const response = await fetch(`/api/files/${selectedCourseId}`)
+        const data = await response.json()
+        if (data.success && data.files) {
+          // Convert API response to CourseFile format
+          const converted = data.files.map((file: any) => ({
+            id: file.id,
+            courseId: selectedCourseId,
+            fileName: file.fileName,
+            fileType: file.fileType,
+            size: file.size,
+            uploadedDate: file.uploadedDate,
+            downloadUrl: file.downloadUrl,
+          }))
+          setDbFiles(converted)
+        }
+      } catch (error) {
+        console.error("Failed to fetch files:", error)
+      }
+    }
+
+    fetchFiles()
+  }, [selectedCourseId])
+
   const courseFiles = useMemo(
-    () => files.filter((f) => f.courseId === selectedCourseId),
-    [selectedCourseId]
+    () => {
+      // Get dummy files for this course
+      const dummyFiles = files.filter((f) => f.courseId === selectedCourseId)
+      // Merge with database files
+      return [...dummyFiles, ...dbFiles]
+    },
+    [selectedCourseId, dbFiles]
   )
 
   const handleCourseSelect = useCallback((courseId: string) => {
@@ -171,6 +210,8 @@ export default function Home() {
       <UploadModal
         open={uploadModalOpen}
         onOpenChange={setUploadModalOpen}
+        selectedCourseId={selectedCourseId}
+        courseCode={selectedCourse?.code}
       />
     </div>
   )

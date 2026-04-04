@@ -85,22 +85,40 @@ export async function POST(req: NextRequest) {
     const fileExtension = file.name.split('.').pop()?.toLowerCase() || 'unknown';
 
     // Save metadata to Supabase
+    console.log('Attempting to insert into files table:', {
+      courseId,
+      fileName,
+      fileType: fileExtension,
+      fileSize: file.size,
+    });
+
     const { data, error } = await supabase.from('files').insert([
       {
-        courseId,
-        fileName,
-        fileType: fileExtension,
-        fileSize: file.size,
+        course_id: courseId,
+        file_name: fileName,
+        file_type: fileExtension,
+        file_size: file.size,
         description: description || null,
-        firebaseStoragePath: storagePath,
-        downloadUrl,
-        uploadedBy: 'admin',
+        firebase_storage_path: storagePath,
+        download_url: downloadUrl,
+        uploaded_by: 'admin',
       },
     ]);
 
+    console.log('Supabase response:', { data, error });
+
     if (error) {
+      console.error('Supabase insert error details:', {
+        message: error.message,
+        code: error.code,
+        details: error.details,
+      });
       return NextResponse.json(
-        { success: false, error: 'Failed to save file metadata', code: 'DB_ERROR' },
+        {
+          success: false,
+          error: `Failed to save file metadata: ${error.message}`,
+          code: 'DB_ERROR',
+        },
         { status: 500 }
       );
     }

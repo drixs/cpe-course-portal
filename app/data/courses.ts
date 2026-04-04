@@ -741,4 +741,30 @@ export const courses: Course[] = [
     year: 5,
     semester: "Summer",
   },
+
+  // Year 4-5 Special/Elective Courses
+  {
+    id: "CPE-74N",
+    code: "CPE 74N",
+    title: "Technical Elective",
+    units: 3.0,
+    year: 4,
+    semester: "2nd",
+  },
+  {
+    id: "CPE-75N",
+    code: "CPE 75N",
+    title: "Technical Elective",
+    units: 3.0,
+    year: 5,
+    semester: "1st",
+  },
+  {
+    id: "CPE-76",
+    code: "CPE 76",
+    title: "Technical Elective",
+    units: 3.0,
+    year: 5,
+    semester: "1st",
+  },
 ]

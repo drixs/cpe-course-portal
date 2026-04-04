@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 
 export async function GET(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: { courseId: string } }
 ) {
   try {
@@ -18,8 +18,8 @@ export async function GET(
     const { data, error } = await supabase
       .from('files')
       .select('*')
-      .eq('courseId', courseId)
-      .order('uploadedAt', { ascending: false });
+      .eq('course_id', courseId)
+      .order('uploaded_at', { ascending: false });
 
     if (error) {
       console.error('Database error:', error);
@@ -32,13 +32,13 @@ export async function GET(
     // Format response
     const files = data.map((file) => ({
       id: file.id,
-      fileName: file.fileName,
-      fileType: file.fileType,
-      size: formatFileSize(file.fileSize),
-      uploadedDate: new Date(file.uploadedAt).toISOString().split('T')[0],
-      downloadUrl: file.downloadUrl,
+      fileName: file.file_name,
+      fileType: file.file_type,
+      size: formatFileSize(file.file_size),
+      uploadedDate: new Date(file.uploaded_at).toISOString().split('T')[0],
+      downloadUrl: file.download_url,
       description: file.description,
-      uploadedBy: file.uploadedBy,
+      uploadedBy: file.uploaded_by,
     }));
 
     return NextResponse.json(
