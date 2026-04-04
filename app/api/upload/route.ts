@@ -103,7 +103,7 @@ export async function POST(req: NextRequest) {
         download_url: downloadUrl,
         uploaded_by: 'admin',
       },
-    ]);
+    ]).select();
 
     console.log('Supabase response:', { data, error });
 
@@ -118,6 +118,18 @@ export async function POST(req: NextRequest) {
           success: false,
           error: `Failed to save file metadata: ${error.message}`,
           code: 'DB_ERROR',
+        },
+        { status: 500 }
+      );
+    }
+
+    if (!data || data.length === 0) {
+      console.error('Insert returned no data');
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'File was uploaded but metadata was not saved',
+          code: 'NO_DATA_RETURNED',
         },
         { status: 500 }
       );
